@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<title>Scanner Absensi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#14213D;--ink:#14213D;--muted:#5b6478;--line:#e7dfcf;--cream:#FFF8EC;--bg2:#FFF1D6;--sun:#FCA311;--coral:#FF6B5B;--teal:#2EC4B6}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);font-size:15px;line-height:1.55;min-height:100vh;padding-bottom:env(safe-area-inset-bottom);background-color:var(--cream);
+background-image:radial-gradient(circle at 6% 10%,rgba(252,163,17,.22) 0 100px,transparent 101px),radial-gradient(circle at 96% 6%,rgba(255,107,91,.18) 0 80px,transparent 81px),radial-gradient(circle at 92% 94%,rgba(46,196,182,.22) 0 120px,transparent 121px);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+.card{background:#fff;border:2px solid var(--navy);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:5px 5px 0 var(--navy)}
+h1{font-size:1.35rem;margin:0 0 2px;font-weight:800}
+.logo{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
+.logo.xl{width:60px;height:60px}
+label{display:block;font-weight:600;font-size:.85rem;margin:12px 0 5px;color:var(--navy)}
+input,select{width:100%;padding:12px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--ink)}
+input::placeholder{color:#9aa1b2}
+input:focus,select:focus{outline:none;box-shadow:4px 4px 0 var(--sun)}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{background:var(--sun);color:var(--navy);border:2px solid var(--navy);padding:11px 18px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:3px 3px 0 var(--navy);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--navy)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--navy)}
+.btn.ghost{background:#fff}
+.btn.block{width:100%;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.login-top{display:flex;gap:14px;align-items:center;color:var(--navy);border:3px solid var(--navy);border-radius:22px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;background:var(--sun);box-shadow:6px 6px 0 var(--navy)}
+.login-top::after{content:"";position:absolute;right:-26px;bottom:-34px;width:104px;height:104px;border-radius:50%;background:var(--coral);border:3px solid var(--navy)}
+.login-top>*{position:relative;z-index:1}
+.login-top .logo{background:#fff;border:3px solid var(--navy);border-radius:16px;padding:5px}
+.login-top div{font-weight:500}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.bar .who{display:flex;gap:10px;align-items:center}
+.bar .logo{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:3px}
+.bar b{display:block;line-height:1.2}
+.clock{font-weight:800;font-size:1.35rem;letter-spacing:.5px;background:var(--navy);color:var(--sun);padding:2px 12px;border-radius:12px}
+#reader{width:100%;border-radius:16px;overflow:hidden;background:#101a2e;min-height:260px;border:3px solid var(--navy)}
+.res{margin:14px 0;padding:18px;border-radius:16px;background:var(--bg2);text-align:center;font-weight:600;border:2px dashed var(--navy)}
+.res big{display:block;font-size:1.35rem;margin-bottom:2px}
+.res.ok{background:#BFEFE9;border:2px solid var(--navy)}
+.res.err{background:#FFC2BC;border:2px solid var(--navy)}
+.res.dup{background:#FFE3A3;border:2px solid var(--navy)}
+.bdg{display:inline-block;padding:0 9px;border:1.5px solid var(--navy);border-radius:99px;font-size:.76rem;font-weight:700;background:#E5E0D3;color:var(--navy)}
+.bdg.hadir{background:#BFEFE9}.bdg.terlambat{background:#FFD98A}.bdg.alfa{background:#FFC2BC}
+.log div{padding:7px 0;border-bottom:1px solid var(--line)}
+.err-msg{color:#b4261c;font-weight:700;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+/* ============================================================
+   ISI DENGAN URL WEB APP APPS SCRIPT KAMU (yang berakhiran /exec)
+   ============================================================ */
+const API_URL = 'GANTI_DENGAN_URL_WEB_APP';
+
+let BRAND = { sekolah: 'SMKN 1 Gunung Sindur', logo: '' };
+const defaultLogo = c => `<svg class="${c}" viewBox="0 0 64 64" role="img" aria-label="Logo sekolah"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCA311"/><stop offset="1" stop-color="#FF6B5B"/></linearGradient></defs><path d="M32 4 56 12v18c0 14-10 25-24 30C18 55 8 44 8 30V12z" fill="url(#lg)" stroke="#14213D" stroke-width="3" stroke-linejoin="round"/><text x="32" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="16" fill="#14213D">SMK</text></svg>`;
+const logoHtml = c => BRAND.logo ? `<img class="${c}" src="${BRAND.logo}" alt="Logo sekolah">` : defaultLogo(c);
+function repaintBrand() { document.querySelectorAll('.brandslot').forEach(e => { e.innerHTML = logoHtml(e.dataset.c || 'logo'); }); document.querySelectorAll('.brandname').forEach(e => { e.textContent = BRAND.sekolah; }); }
+let TOKEN = null, USER = null, scanner = null, facing = 'environment', lastCode = '', lastT = 0, clockTimer = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(action, payload) {
+  if (!/^https:\/\/script\.google\.com\//.test(API_URL)) throw new Error('URL web app belum diisi di file scanner.html (baris API_URL).');
+  const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action: action, token: TOKEN, payload: payload || {} }) });
+  const j = await r.json();
+  if (j && j.error) { if (j.expired) setTimeout(logout, 50); throw new Error(j.error); }
+  return j;
+}
+
+/* ---------- login ---------- */
+function renderLogin(msg) {
+  stopScan(); clearInterval(clockTimer);
+  $('#app').innerHTML = `
+    <div class="login-top"><span class="brandslot" data-c="logo xl">${logoHtml('logo xl')}</span><div><h1>Scanner Absensi</h1><div class="brandname">${esc(BRAND.sekolah)}</div><div style="font-size:.85rem">Masuk sebagai guru atau admin</div></div></div>
+    <div class="card">
+      <label for="role">Peran</label><select id="role"><option value="guru">Guru / Wali Kelas</option><option value="admin">Admin</option></select>
+      <label for="uid">ID Guru / Username</label><input id="uid" autocomplete="username" autocapitalize="none">
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+      <div class="err-msg" id="lerr">${esc(msg || '')}</div>
+      <button class="btn block" id="lbtn">Masuk</button>
+    </div>`;
+  $('#lbtn').onclick = doLogin;
+  $('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+}
+async function doLogin() {
+  const btn = $('#lbtn'); btn.disabled = true; btn.textContent = 'Memeriksa...';
+  try {
+    const r = await api('login', { role: $('#role').value, id: $('#uid').value, password: $('#pw').value });
+    TOKEN = r.token; USER = r.user;
+    try { localStorage.setItem('scan_sess', JSON.stringify({ t: r.token, u: r.user })); } catch (e) {}
+    renderScanner();
+  } catch (e) { $('#lerr').textContent = e.message; btn.disabled = false; btn.textContent = 'Masuk'; }
+}
+function logout() {
+  if (TOKEN) { try { api('logout'); } catch (e) {} }
+  TOKEN = null; USER = null;
+  try { localStorage.removeItem('scan_sess'); } catch (e) {}
+  renderLogin();
+}
+
+/* ---------- scanner ---------- */
+function renderScanner() {
+  $('#app').innerHTML = `
+    <div class="bar"><div class="who"><span class="brandslot" data-c="logo">${logoHtml('logo')}</span><div><b>${esc(USER.name)}</b><span class="muted brandname">${esc(BRAND.sekolah)}</span></div></div><div class="clock" id="clock"></div></div>
+    <div class="card">
+      <div id="reader"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="bstart">📷 Mulai kamera</button>
+        <button class="btn ghost" id="bflip">🔄 Ganti kamera</button>
+        <button class="btn ghost" id="bstop">Berhenti</button>
+      </div>
+      <div class="res" id="res">Tekan "Mulai kamera", lalu arahkan ke QR siswa</div>
+      <label for="mn">Kamera bermasalah? Masukkan NISN manual</label>
+      <div class="row"><input id="mn" inputmode="numeric" placeholder="NISN siswa" style="flex:2 1 160px"><button class="btn" id="bman" style="flex:1 1 90px">Catat</button></div>
+    </div>
+    <div class="card"><b>Scan terbaru</b><div class="log muted" id="log">Belum ada scan.</div></div>
+    <button class="btn ghost block" id="bout">Keluar</button>`;
+  $('#bstart').onclick = startScan;
+  $('#bstop').onclick = stopScan;
+  $('#bflip').onclick = async () => { facing = facing === 'environment' ? 'user' : 'environment'; await stopScan(); startScan(); };
+  $('#bman').onclick = () => { const v = $('#mn').value.trim(); if (v) { sendScan(v); $('#mn').value = ''; } };
+  $('#bout').onclick = logout;
+  tick(); clearInterval(clockTimer); clockTimer = setInterval(tick, 1000);
+  startScan();
+}
+function tick() { const c = $('#clock'); if (c) c.textContent = new Date().toTimeString().slice(0, 8); }
+
+function errText(e) {
+  const raw = String((e && (e.message || e.name)) || e || '');
+  const l = raw.toLowerCase();
+  let msg;
+  if (l.includes('notallowed') || l.includes('permission') || l.includes('denied')) msg = 'Izin kamera ditolak. Klik ikon gembok di samping alamat, ubah Kamera menjadi Izinkan, lalu muat ulang halaman. Di Windows, cek juga Settings > Privacy & security > Camera.';
+  else if (l.includes('notfound') || l.includes('not found') || l.includes('no camera') || l.includes('requested device')) msg = 'Perangkat ini tidak mendeteksi kamera (laptop/PC tanpa webcam?). Buka halaman ini dari HP.';
+  else if (l.includes('notreadable') || l.includes('could not start') || l.includes('in use') || l.includes('busy')) msg = 'Kamera sedang dipakai aplikasi atau tab lain. Tutup Zoom/Meet/aplikasi Camera, lalu tekan "Mulai kamera" lagi.';
+  else if (l.includes('secure') || l.includes('https')) msg = 'Halaman harus dibuka lewat https agar kamera bisa dipakai.';
+  else msg = 'Kamera tidak bisa dibuka.';
+  return { msg: msg, raw: raw };
+}
+async function tryStart(camera) {
+  const s = new Html5Qrcode('reader');
+  try {
+    await s.start(camera, { fps: 10, qrbox: (w, h) => { const m = Math.floor(Math.min(w, h) * 0.75); return { width: m, height: m }; } }, onScan, () => {});
+    scanner = s; return;
+  } catch (e) { try { s.clear(); } catch (x) {} throw e; }
+}
+async function startScan() {
+  if (scanner) return;
+  const el = $('#res');
+  if (el) { el.className = 'res'; el.textContent = 'Membuka kamera...'; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (el) { el.className = 'res err'; el.innerHTML = '<big>❌ Kamera tidak didukung</big>Browser ini tidak mendukung kamera, atau halaman tidak dibuka lewat https. Coba Chrome atau Safari terbaru.'; }
+    return;
+  }
+  let lastErr = null;
+  // 1) coba kamera sesuai arah (belakang/depan), 2) coba kamera apa pun yang terdeteksi
+  const attempts = [{ facingMode: { ideal: facing } }, { facingMode: facing }];
+  for (const c of attempts) {
+    try { await tryStart(c); if (el) { el.className = 'res'; el.textContent = 'Kamera aktif. Arahkan ke QR siswa'; } return; } catch (e) { lastErr = e; }
+  }
+  try {
+    const cams = await Html5Qrcode.getCameras();
+    if (!cams || !cams.length) throw new Error('NotFoundError: no camera');
+    const back = cams.find(c => /back|rear|belakang|environment/i.test(c.label));
+    await tryStart((back || cams[0]).id);
+    if (el) { el.className = 'res'; el.textContent = 'Kamera aktif. Arahkan ke QR siswa'; }
+    return;
+  } catch (e) { lastErr = e; }
+  const t = errText(lastErr);
+  if (el) { el.className = 'res err'; el.innerHTML = '<big>❌ Kamera tidak bisa dibuka</big>' + esc(t.msg) + '<div class="muted" style="font-size:.78rem;margin-top:8px;font-weight:500">Kode: ' + esc(t.raw) + '</div>'; }
+}
+async function stopScan() {
+  if (scanner) { try { await scanner.stop(); scanner.clear(); } catch (e) {} scanner = null; }
+}
+function onScan(code) {
+  const n = Date.now();
+  if (code === lastCode && n - lastT < 4000) return;
+  lastCode = code; lastT = n; sendScan(code);
+}
+
+function beep(ok) {
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination); o.frequency.value = ok ? 880 : 220; g.gain.value = .15;
+    o.start(); o.stop(a.currentTime + (ok ? .12 : .35));
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(ok ? 80 : [120, 60, 120]);
+}
+
+async function sendScan(code) {
+  let r;
+  try { r = await api('scan', { code: code }); } catch (e) { r = { ok: false, error: true, msg: e.message }; }
+  const el = $('#res'); if (!el) return;
+  el.className = 'res ' + (r.ok ? 'ok' : (r.error || r.closed ? 'err' : 'dup'));
+  el.innerHTML = `<big>${r.ok ? '✅' : r.error ? '❌' : '⚠️'} ${esc(r.nama || '')}</big>${r.kelas ? 'Kelas ' + esc(r.kelas) + ' · ' : ''}${esc(r.msg)}`;
+  beep(!!r.ok);
+  const log = $('#log');
+  if (log.classList.contains('muted')) { log.classList.remove('muted'); log.innerHTML = ''; }
+  log.insertAdjacentHTML('afterbegin', `<div>${new Date().toTimeString().slice(0, 5)} · <b>${esc(r.nama || 'Tidak dikenal')}</b> ${r.status ? `<span class="bdg ${esc(String(r.status).toLowerCase())}">${esc(r.status)}</span>` : ''} <span class="muted">${r.ok ? '' : esc(r.msg)}</span></div>`);
+}
+
+/* ---------- mulai ---------- */
+(async function init() {
+  api('publicInfo').then(r => { BRAND = { sekolah: r.sekolah || BRAND.sekolah, logo: r.logo || '' }; repaintBrand(); }).catch(() => {});
+  // 1) Dibuka dari aplikasi utama: tukar tiket sekali pakai menjadi sesi (tanpa login lagi)
+  const m = location.hash.match(/[#&]k=([^&]+)/);
+  if (m) {
+    history.replaceState(null, '', location.pathname + location.search); // hapus tiket dari alamat
+    $('#app').innerHTML = '<div class="card"><b>Menyiapkan scanner...</b><div class="muted">Mohon tunggu sebentar.</div></div>';
+    try {
+      const r = await api('redeem', { ticket: decodeURIComponent(m[1]) });
+      TOKEN = r.token; USER = r.user;
+      try { localStorage.setItem('scan_sess', JSON.stringify({ t: r.token, u: r.user })); } catch (e) {}
+      renderScanner(); return;
+    } catch (e) { renderLogin(e.message); return; }
+  }
+  // 2) Sesi tersimpan dari pemakaian sebelumnya
+  try {
+    const s = JSON.parse(localStorage.getItem('scan_sess') || 'null');
+    if (s && s.t) { TOKEN = s.t; USER = s.u; renderScanner(); return; }
+  } catch (e) {}
+  // 3) Login manual
+  renderLogin();
+})();
+</script>
+</body>
+</html>
